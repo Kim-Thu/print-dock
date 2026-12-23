@@ -1,0 +1,62 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:PrintDock.App"
+        x:Class="PrintDock.App.MainWindow"
+        x:DataType="local:MainWindowViewModel"
+        Title="PrintDock — chẩn đoán máy in LAN"
+        Width="880" Height="640" MinWidth="640" MinHeight="480">
+  <Grid Margin="20" RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="12">
+    <StackPanel Grid.Row="0" Spacing="4">
+      <TextBlock Text="PrintDock" FontSize="26" FontWeight="SemiBold" />
+      <TextBlock Text="Chẩn đoán máy in chia sẻ qua mạng LAN. Kiểm tra chỉ đọc, không tự sửa."
+                 Opacity="0.75" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <Grid Grid.Row="1" ColumnDefinitions="*,*,Auto,Auto" ColumnSpacing="10">
+      <TextBox Grid.Column="0" Text="{Binding ServerInput}" Watermark="Máy chủ (vd: print-server hoặc 192.168.1.50)" />
+      <TextBox Grid.Column="1" Text="{Binding ShareInput}" Watermark="Tên chia sẻ máy in (vd: HP LaserJet)" />
+      <Button Grid.Column="2" Content="Kiểm tra" Command="{Binding RunCommand}" IsEnabled="{Binding CanRun}" />
+      <Button Grid.Column="3" Content="Huỷ" Command="{Binding CancelCommand}" IsEnabled="{Binding IsRunning}" />
+    </Grid>
+
+    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="16">
+      <TextBlock Text="{Binding StateText}" FontWeight="SemiBold" />
+      <CheckBox Content="Chi tiết kỹ thuật" IsChecked="{Binding ShowTechnical}" />
+      <Button Content="Xuất báo cáo" Command="{Binding ExportCommand}" IsEnabled="{Binding CanExport}" />
+    </StackPanel>
+
+    <Grid Grid.Row="3" ColumnDefinitions="*,*" ColumnSpacing="16">
+      <StackPanel Grid.Column="0" Spacing="6">
+        <TextBlock Text="Kết quả theo tầng" FontWeight="SemiBold" />
+        <ListBox ItemsSource="{Binding ResultRows}" MinHeight="260">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="local:ResultRowView">
+              <StackPanel Spacing="2">
+                <TextBlock Text="{Binding SimpleText}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding TechnicalText}" TextWrapping="Wrap" Opacity="0.7"
+                           IsVisible="{Binding $parent[Window].DataContext.ShowTechnical}" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Spacing="6">
+        <TextBlock Text="Nguyên nhân có thể" FontWeight="SemiBold" />
+        <ListBox ItemsSource="{Binding HypothesisRows}" MinHeight="260">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="local:HypothesisRowView">
+              <StackPanel Spacing="2">
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Explanation}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding ConfidenceText}" Opacity="0.7" />
+                <TextBlock Text="{Binding RecommendedAction}" TextWrapping="Wrap" Opacity="0.85" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </StackPanel>
+    </Grid>
+
+    <TextBlock Grid.Row="4" Text="{Binding StatusMessage}" TextWrapping="Wrap" Opacity="0.8" />
+  </Grid>
+</Window>
