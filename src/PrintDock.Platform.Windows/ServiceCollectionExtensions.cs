@@ -21,6 +21,8 @@ public static class ServiceCollectionExtensions
                 typeof(WindowsPlatformAdapter).Assembly.GetName().Version?.ToString() ?? "0.0.0"));
         services.TryAddSingleton<IWindowsPrintSource, Win32PrintSource>();
         services.TryAddSingleton<ILocalPrintInspector, WindowsLocalPrintInspector>();
+        services.TryAddSingleton<IWindowsRemoteShareSource, Win32RemoteShareSource>();
+        services.TryAddSingleton<IRemoteShareInspector, WindowsRemoteShareInspector>();
         return services;
     }
 }
