@@ -31,6 +31,37 @@ internal static class Program
             IReadOnlyList<PrintDock.Core.Contracts.DiagnosticResult>, IRepairAction?>>(
             provider => (serverInput, shareInput, results) =>
             {
+                if (OperatingSystem.IsLinux())
+                {
+                    bool schedulerStopped = results.Any(r =>
+                        r.Id.Value == "PRINT.SERVICE_STATUS" &&
+                        r.Status == PrintDock.Core.Contracts.DiagnosticStatus.Fail);
+                    if (schedulerStopped)
+                    {
+                        return provider.GetService<
+                            PrintDock.Platform.Linux.Repairs.CupsRestartRepair>();
+                    }
+
+                    string? disabledQueue = results
+                        .Where(r => r.Id.Value == "LINUX.CUPS.QUEUE_STATE" &&
+                            r.Status == PrintDock.Core.Contracts.DiagnosticStatus.Fail)
+                        .SelectMany(r => r.Evidence)
+                        .FirstOrDefault(e => e.Key == "cups.disabled_queues")?.Value?
+                        .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+                        .FirstOrDefault();
+                    if (disabledQueue is not null)
+                    {
+                        return new PrintDock.Platform.Linux.Repairs.CupsQueueEnableRepair(
+                            provider.GetRequiredService<
+                                PrintDock.Platform.Linux.Repairs.ICupsRepairController>(),
+                            provider.GetRequiredService<
+                                PrintDock.Core.Capabilities.ICupsInspector>(),
+                            disabledQueue);
+                    }
+
+                    return null;
+                }
+
                 if (!OperatingSystem.IsWindows())
                 {
                     return null;
@@ -78,24 +109,21 @@ internal static class Program
     /// </summary>
     private static int RunElevatedRepair(IServiceProvider services, string repairId)
     {
-        Func<string, string, IReadOnlyList<PrintDock.Core.Contracts.DiagnosticResult>, IRepairAction?>
-            factory = services.GetRequiredService<Func<string, string,
-                IReadOnlyList<PrintDock.Core.Contracts.DiagnosticResult>, IRepairAction?>>();
-        IRepairAction? action = factory(
-            string.Empty, string.Empty,
-            new[]
-            {
-                new PrintDock.Core.Contracts.DiagnosticResult(
-                    new PrintDock.Core.Contracts.DiagnosticId("PRINT.LOCAL_SPOOLER"),
-                    PrintDock.Core.Contracts.DiagnosticStatus.Fail,
-                    "Elevated helper invocation.",
-                    new[]
-                    {
-                        new PrintDock.Core.Contracts.Evidence(
-                            "helper", "Elevated helper", repairId, DateTimeOffset.UtcNow),
-                    },
-                    null, DateTimeOffset.UtcNow, TimeSpan.Zero, Guid.NewGuid()),
-            });
+        string[] extra = Environment.GetCommandLineArgs().Skip(3).ToArray();
+        IRepairAction? action = repairId switch
+        {
+            "WIN.SPOOLER.RESTART" => services.GetService<
+                PrintDock.Platform.Windows.Repairs.SpoolerRestartRepair>(),
+            "LINUX.CUPS.RESTART" => services.GetService<
+                PrintDock.Platform.Linux.Repairs.CupsRestartRepair>(),
+            "LINUX.CUPS.QUEUE_ENABLE" when extra.Length >= 1 =>
+                new PrintDock.Platform.Linux.Repairs.CupsQueueEnableRepair(
+                    services.GetRequiredService<
+                        PrintDock.Platform.Linux.Repairs.ICupsRepairController>(),
+                    services.GetRequiredService<PrintDock.Core.Capabilities.ICupsInspector>(),
+                    extra[0]),
+            _ => null,
+        };
         if (action is null || action.Plan.Id.Value != repairId)
         {
             return 2;

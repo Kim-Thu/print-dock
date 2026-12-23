@@ -20,7 +20,9 @@ public sealed class LinuxElevationService : IElevationService
     public bool IsElevated => TryGetEffectiveUserId() == 0;
 
     public async Task<ElevationOutcome> RequestElevationAsync(
-        RepairPlan plan, CancellationToken cancellationToken)
+        RepairPlan plan,
+        IReadOnlyList<string> extraArguments,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(plan);
         if (IsElevated)
@@ -35,9 +37,11 @@ public sealed class LinuxElevationService : IElevationService
             return ElevationOutcome.Failed;
         }
 
+        List<string> arguments = new() { executable, "--elevated-repair", plan.Id.Value };
+        arguments.AddRange(extraArguments);
         ProcessRunResult result = await _runner.RunAsync(
             "pkexec",
-            new[] { executable, "--elevated-repair", plan.Id.Value },
+            arguments,
             TimeSpan.FromMinutes(5),
             cancellationToken).ConfigureAwait(false);
         return result.ExitCode switch

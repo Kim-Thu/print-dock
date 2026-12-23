@@ -17,7 +17,9 @@ public sealed class WindowsElevationService : IElevationService
     public bool IsElevated => TryGetTokenElevation() ?? false;
 
     public Task<ElevationOutcome> RequestElevationAsync(
-        RepairPlan plan, CancellationToken cancellationToken)
+        RepairPlan plan,
+        IReadOnlyList<string> extraArguments,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(plan);
         if (IsElevated)
@@ -39,6 +41,10 @@ public sealed class WindowsElevationService : IElevationService
         };
         startInfo.ArgumentList.Add("--elevated-repair");
         startInfo.ArgumentList.Add(plan.Id.Value);
+        foreach (string argument in extraArguments)
+        {
+            startInfo.ArgumentList.Add(argument);
+        }
 
         try
         {
