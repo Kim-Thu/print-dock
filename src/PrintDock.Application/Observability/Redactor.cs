@@ -57,6 +57,6 @@ public static partial class Redactor
     [GeneratedRegex(@"Bearer\s+[A-Za-z0-9._\-]+", RegexOptions.IgnoreCase)]
     private static partial Regex BearerPattern();
 
-    [GeneratedRegex(@"((?:password|passwd|token|secret|credential|authorization|api[-_]?key)\s*[:=]\s*)\S+", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"((?:password|passwd|token|secret|credential|authorization|api[-_]?key)\s*[:=]\s*)(?!(?:\*\*\*|Bearer\b))\S+", RegexOptions.IgnoreCase)]
     private static partial Regex KeyValueSecretPattern();
 }
