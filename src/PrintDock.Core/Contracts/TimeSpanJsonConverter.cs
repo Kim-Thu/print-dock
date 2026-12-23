@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 namespace PrintDock.Core.Contracts;
 
 /// <summary>Serializes durations in the invariant constant ("c") format.</summary>
-internal sealed class TimeSpanJsonConverter : JsonConverter<TimeSpan>
+public sealed class TimeSpanJsonConverter : JsonConverter<TimeSpan>
 {
     public override TimeSpan Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
