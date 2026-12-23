@@ -4,6 +4,7 @@ using PrintDock.Core;
 using PrintDock.Core.Capabilities;
 using PrintDock.Platform.Linux.Cups;
 using PrintDock.Platform.Linux.Discovery;
+using PrintDock.Platform.Linux.Elevation;
 using PrintDock.Platform.Linux.Processes;
 using PrintDock.Platform.Linux.Remote;
 
@@ -24,6 +25,7 @@ public static class ServiceCollectionExtensions
         services.TryAddSingleton<IIppTransport, HttpIppTransport>();
         services.TryAddSingleton<ISmbTransport, SmbClientTransport>();
         services.TryAddSingleton<ILinuxRemoteInspector, LinuxRemoteInspector>();
+        services.TryAddSingleton<PrintDock.Repairs.IElevationService, LinuxElevationService>();
         return services;
     }
 }

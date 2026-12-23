@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using PrintDock.Core;
 using PrintDock.Core.Capabilities;
+using PrintDock.Platform.Windows.Elevation;
 using PrintDock.Platform.Windows.Environment;
 using PrintDock.Platform.Windows.Printing;
 
@@ -23,6 +24,7 @@ public static class ServiceCollectionExtensions
         services.TryAddSingleton<ILocalPrintInspector, WindowsLocalPrintInspector>();
         services.TryAddSingleton<IWindowsRemoteShareSource, Win32RemoteShareSource>();
         services.TryAddSingleton<IRemoteShareInspector, WindowsRemoteShareInspector>();
+        services.TryAddSingleton<PrintDock.Repairs.IElevationService, WindowsElevationService>();
         return services;
     }
 }
