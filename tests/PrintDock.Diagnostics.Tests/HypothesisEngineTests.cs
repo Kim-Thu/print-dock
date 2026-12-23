@@ -131,3 +131,29 @@ public sealed class HypothesisEngineTests
         Assert.Equal("HYP.LOCAL_SPOOLER_STOPPED", hypothesis.Id);
     }
 }
+
+public sealed class RpcTransportHypothesisTests
+{
+    [Fact]
+    public void Connect709WithEnumerationPass_RpcTransportHypothesis()
+    {
+        Guid session = Guid.NewGuid();
+        DiagnosticResult enumeration = new(
+            new DiagnosticId("PRINT.REMOTE_SHARES"), DiagnosticStatus.Pass,
+            "Share found.", Array.Empty<Evidence>(), null,
+            DateTimeOffset.UtcNow, TimeSpan.Zero, session);
+        DiagnosticResult connection = new(
+            new DiagnosticId("PRINT.CONNECTION_EXISTS"), DiagnosticStatus.Fail,
+            "Connect failed.",
+            new[] { new Evidence("connection.target", "Target", @"\\print-server\HP", DateTimeOffset.UtcNow) },
+            new SystemError("winspool", "open-printer", 1801,
+                "ERROR_INVALID_PRINTER_NAME", "Invalid printer name."),
+            DateTimeOffset.UtcNow, TimeSpan.Zero, session);
+
+        IReadOnlyList<Hypothesis> hypotheses = new HypothesisEngine()
+            .Analyze(new[] { enumeration, connection });
+
+        Hypothesis rpc = Assert.Single(hypotheses, h => h.Id == "HYP.RPC_TRANSPORT_MISMATCH");
+        Assert.Contains("No automatic registry change", rpc.RecommendedAction, StringComparison.Ordinal);
+    }
+}
