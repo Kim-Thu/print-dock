@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: build-test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore
+        run: dotnet restore PrintDock.slnx
+      - name: Build
+        run: dotnet build PrintDock.slnx -c Release --no-restore
+      - name: Format check
+        run: dotnet format PrintDock.slnx --verify-no-changes --no-restore
+      - name: Shared tests (both OS)
+        shell: bash
+        run: |
+          for project in \
+            tests/PrintDock.Core.Tests/PrintDock.Core.Tests.csproj \
+            tests/PrintDock.Diagnostics.Tests/PrintDock.Diagnostics.Tests.csproj \
+            tests/PrintDock.Repairs.Tests/PrintDock.Repairs.Tests.csproj \
+            tests/PrintDock.Application.Tests/PrintDock.Application.Tests.csproj; do
+            dotnet test "$project" -c Release --no-build --filter "Category!=Integration"
+          done
+      - name: Platform adapter tests (host OS lane)
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            dotnet test tests/PrintDock.Platform.Windows.Tests/PrintDock.Platform.Windows.Tests.csproj -c Release --no-build --filter "Category!=Integration"
+          else
+            dotnet test tests/PrintDock.Platform.Linux.Tests/PrintDock.Platform.Linux.Tests.csproj -c Release --no-build --filter "Category!=Integration"
+          fi
+
+  # Platform integration tests (trait Category=Integration) never run in the
+  # normal PR lane and never require a physical printer there. They run only
+  # when a maintainer dispatches this workflow explicitly; destructive tests
+  # additionally require a disposable environment (see docs/IMPLEMENTATION_PLAN.md).
+  integration:
+    name: integration (${{ matrix.os }})
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore and build
+        run: |
+          dotnet restore PrintDock.slnx
+          dotnet build PrintDock.slnx -c Release --no-restore
+      - name: Integration tests (explicit opt-in lane)
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            dotnet test tests/PrintDock.Platform.Windows.Tests/PrintDock.Platform.Windows.Tests.csproj -c Release --no-build --filter "Category=Integration"
+          else
+            dotnet test tests/PrintDock.Platform.Linux.Tests/PrintDock.Platform.Linux.Tests.csproj -c Release --no-build --filter "Category=Integration"
+          fi
