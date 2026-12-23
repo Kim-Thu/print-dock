@@ -1,6 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using PrintDock.Core;
+using PrintDock.Core.Capabilities;
+using PrintDock.Platform.Linux.Discovery;
+using PrintDock.Platform.Linux.Processes;
 
 namespace PrintDock.Platform.Linux;
 
@@ -11,6 +14,9 @@ public static class ServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
 
         services.TryAddSingleton<IPlatformAdapter, LinuxPlatformAdapter>();
+        services.TryAddSingleton<IProcessRunner, SafeProcessRunner>();
+        services.TryAddSingleton<ILinuxEnvironmentSource, LinuxEnvironmentSource>();
+        services.TryAddSingleton<ILinuxCapabilityCollector, LinuxCapabilityCollector>();
         return services;
     }
 }
