@@ -1,6 +1,7 @@
 using System.Net;
 using System.Security.Authentication;
 using System.Text;
+using System.Text.RegularExpressions;
 using PrintDock.Core.Capabilities;
 using PrintDock.Core.Contracts;
 using PrintDock.Core.Targets;
@@ -191,12 +192,12 @@ public static class LinuxRemoteMapper
     {
         (int? code, string? symbolic) = ntStatus switch
         {
-            "NT_STATUS_ACCESS_DENIED" => (5, "ERROR_ACCESS_DENIED"),
-            "NT_STATUS_BAD_NETWORK_NAME" => (67, "ERROR_BAD_NET_NAME"),
-            "NT_STATUS_BAD_NETWORK_PATH" => (53, "ERROR_BAD_NETPATH"),
-            "NT_STATUS_LOGON_FAILURE" => (1326, "ERROR_LOGON_FAILURE"),
-            "NT_STATUS_CONNECTION_REFUSED" => (1225, "ERROR_CONNECTION_REFUSED"),
-            "NT_STATUS_HOST_UNREACHABLE" => (1232, "ERROR_HOST_UNREACHABLE"),
+            "NT_STATUS_ACCESS_DENIED" => ((int?)5, "ERROR_ACCESS_DENIED"),
+            "NT_STATUS_BAD_NETWORK_NAME" => ((int?)67, "ERROR_BAD_NET_NAME"),
+            "NT_STATUS_BAD_NETWORK_PATH" => ((int?)53, "ERROR_BAD_NETPATH"),
+            "NT_STATUS_LOGON_FAILURE" => ((int?)1326, "ERROR_LOGON_FAILURE"),
+            "NT_STATUS_CONNECTION_REFUSED" => ((int?)1225, "ERROR_CONNECTION_REFUSED"),
+            "NT_STATUS_HOST_UNREACHABLE" => ((int?)1232, "ERROR_HOST_UNREACHABLE"),
             _ => (null, ntStatus),
         };
         return new SystemError("smb", operation, code, symbolic, "SMB operation failed.");
@@ -416,6 +417,6 @@ public sealed partial class SmbClientTransport : ISmbTransport
         return match.Success ? match.Value : null;
     }
 
-    [System.Text.RegularExpressions.GeneratedRegex(@"NT_STATUS_[A-Z_]+")]
-    private static partial System.Text.RegularExpressions.Regex NtStatusPattern();
+    [GeneratedRegex(@"NT_STATUS_[A-Z_]+")]
+    private static partial Regex NtStatusPattern();
 }
