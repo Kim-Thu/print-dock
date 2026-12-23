@@ -13,6 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="..\PrintDock.Application\PrintDock.Application.csproj" />
     <ProjectReference Include="..\PrintDock.Diagnostics\PrintDock.Diagnostics.csproj" />
+    <ProjectReference Include="..\PrintDock.Repairs\PrintDock.Repairs.csproj" />
     <ProjectReference Include="..\PrintDock.Platform.Windows\PrintDock.Platform.Windows.csproj" />
     <ProjectReference Include="..\PrintDock.Platform.Linux\PrintDock.Platform.Linux.csproj" />
   </ItemGroup>

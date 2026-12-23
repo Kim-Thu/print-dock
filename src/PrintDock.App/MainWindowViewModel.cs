@@ -7,6 +7,7 @@ using PrintDock.Application.Diagnostics;
 using PrintDock.Application.Observability;
 using PrintDock.Application.Presentation;
 using PrintDock.Core.Contracts;
+using PrintDock.Repairs;
 
 namespace PrintDock.App;
 
@@ -24,6 +25,11 @@ public sealed record HypothesisRowView(
 public sealed class MainWindowViewModel : INotifyPropertyChanged
 {
     private readonly DiagnosticRunner _runner;
+    private readonly RepairOrchestrator? _repairOrchestrator;
+    private readonly Func<IRepairAction?>? _repairFactory;
+    private IRepairAction? _pendingRepair;
+    private bool _showRepairPlan;
+    private string _repairPlanText = string.Empty;
     private CancellationTokenSource? _cancellation;
     private DiagnosticRunOutcome? _outcome;
     private string _serverInput = string.Empty;
@@ -33,12 +39,19 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     private string _stateText = "Sẵn sàng";
     private string _statusMessage = "Nhập máy chủ và tên chia sẻ máy in, rồi bấm Kiểm tra.";
 
-    public MainWindowViewModel(DiagnosticRunner runner)
+    public MainWindowViewModel(
+        DiagnosticRunner runner,
+        RepairOrchestrator? repairOrchestrator = null,
+        Func<IRepairAction?>? repairFactory = null)
     {
         _runner = runner ?? throw new ArgumentNullException(nameof(runner));
+        _repairOrchestrator = repairOrchestrator;
+        _repairFactory = repairFactory;
         RunCommand = new RelayCommand(() => _ = RunAsync(), () => CanRun);
         CancelCommand = new RelayCommand(() => _cancellation?.Cancel(), () => IsRunning);
         ExportCommand = new RelayCommand(() => _ = ExportAsync(), () => CanExport);
+        ConfirmRepairCommand = new RelayCommand(() => _ = ConfirmRepairAsync(), () => ShowRepairPlan);
+        DismissRepairCommand = new RelayCommand(DismissRepair, () => ShowRepairPlan);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -52,6 +65,29 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     public ICommand CancelCommand { get; }
 
     public ICommand ExportCommand { get; }
+
+    public ICommand ConfirmRepairCommand { get; }
+
+    public ICommand DismissRepairCommand { get; }
+
+    public bool ShowRepairPlan
+    {
+        get => _showRepairPlan;
+        private set
+        {
+            if (SetField(ref _showRepairPlan, value))
+            {
+                (ConfirmRepairCommand as RelayCommand)?.RaiseCanExecuteChanged();
+                (DismissRepairCommand as RelayCommand)?.RaiseCanExecuteChanged();
+            }
+        }
+    }
+
+    public string RepairPlanText
+    {
+        get => _repairPlanText;
+        private set => SetField(ref _repairPlanText, value);
+    }
 
     public string ServerInput
     {
@@ -145,6 +181,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
                 : partial ? "Hoàn thành — có vấn đề cần xử lý" : "Hoàn thành";
             StatusMessage = outcome.InputError
                 ?? "Chẩn đoán xong. Chưa có thay đổi nào được thực hiện trên máy.";
+            ProposeRepair(outcome);
         }
         catch (OperationCanceledException)
         {
@@ -159,6 +196,60 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
             OnPropertyChanged(nameof(CanExport));
             (ExportCommand as RelayCommand)?.RaiseCanExecuteChanged();
         }
+    }
+
+    private void ProposeRepair(DiagnosticRunOutcome outcome)
+    {
+        bool spoolerImplicated = outcome.Session.Results.Any(r =>
+            (r.Id.Value == "PRINT.LOCAL_SPOOLER" || r.Id.Value == "PRINT.SERVICE_STATUS") &&
+            r.Status is DiagnosticStatus.Fail or DiagnosticStatus.Warning);
+        _pendingRepair = spoolerImplicated ? _repairFactory?.Invoke() : null;
+        if (_pendingRepair is null || _repairOrchestrator is null)
+        {
+            ShowRepairPlan = false;
+            return;
+        }
+
+        RepairPlan plan = _pendingRepair.Plan;
+        RepairPlanText =
+            $"{plan.Title}\nLý do: {plan.Reason}\n" +
+            $"Thay đổi: {string.Join(" ", plan.Changes)}\n" +
+            $"Kiểm chứng: {string.Join(" ", plan.VerificationSteps)}\n" +
+            "Cần quyền quản trị cho riêng thao tác này; huỷ UAC sẽ không thay đổi gì.";
+        ShowRepairPlan = true;
+        StateText = "Chờ xác nhận sửa chữa";
+    }
+
+    private async Task ConfirmRepairAsync()
+    {
+        if (_pendingRepair is null || _repairOrchestrator is null || _outcome is null)
+        {
+            return;
+        }
+
+        ShowRepairPlan = false;
+        StateText = "Đang sửa chữa…";
+        RepairResult result = await _repairOrchestrator.ExecuteAsync(
+            _pendingRepair,
+            _ => Task.FromResult(true),
+            _outcome.Session.Id);
+        _pendingRepair = null;
+        StateText = result.Status switch
+        {
+            RepairStatus.Success => "Sửa chữa hoàn thành",
+            RepairStatus.Partial => "Sửa chữa một phần",
+            RepairStatus.Skipped => "Đã bỏ qua sửa chữa",
+            _ => "Sửa chữa không thành công",
+        };
+        StatusMessage = result.Summary;
+    }
+
+    private void DismissRepair()
+    {
+        _pendingRepair = null;
+        ShowRepairPlan = false;
+        StateText = "Hoàn thành";
+        StatusMessage = "Đã bỏ qua sửa chữa. Chưa có thay đổi nào được thực hiện.";
     }
 
     private async Task ExportAsync()

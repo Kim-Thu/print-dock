@@ -151,6 +151,31 @@ public sealed class RepairOrchestratorTests
         Assert.True(result.Verified);
         Assert.Equal(1, log.Plans);
         Assert.Equal(1, log.Results);
+        // Elevation granted means the elevated helper performed the action;
+        // the orchestrator must not execute it a second time here.
+        Assert.Equal(0, action.ExecuteCount);
+    }
+
+    [Fact]
+    public async Task NoElevationNeeded_ExecutesInProcessWithBeforeAfter()
+    {
+        FakeAction action = new()
+        {
+            Plan = new RepairPlan(
+                new RepairId("WIN.CONNECTION.RECONNECT"),
+                "Reconnect",
+                PlatformKind.Windows,
+                PrivilegeRequirement.None,
+                new[] { "x" }, new[] { "y" }, new[] { "z" }, null,
+                RepairRiskLevel.L2StateMutation),
+        };
+        RepairOrchestrator orchestrator = new();
+
+        RepairResult result = await orchestrator.ExecuteAsync(
+            action, _ => Task.FromResult(true), Correlation);
+
+        Assert.Equal(RepairStatus.Success, result.Status);
+        Assert.Equal(1, action.ExecuteCount);
         Assert.Contains(result.Evidence, e => e.Key == "repair.before");
         Assert.Contains(result.Evidence, e => e.Key == "repair.after");
     }

@@ -5,7 +5,7 @@
         x:DataType="local:MainWindowViewModel"
         Title="PrintDock — chẩn đoán máy in LAN"
         Width="880" Height="640" MinWidth="640" MinHeight="480">
-  <Grid Margin="20" RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="12">
+  <Grid Margin="20" RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" RowSpacing="12">
     <StackPanel Grid.Row="0" Spacing="4">
       <TextBlock Text="PrintDock" FontSize="26" FontWeight="SemiBold" />
       <TextBlock Text="Chẩn đoán máy in chia sẻ qua mạng LAN. Kiểm tra chỉ đọc, không tự sửa."
@@ -57,6 +57,17 @@
       </StackPanel>
     </Grid>
 
-    <TextBlock Grid.Row="4" Text="{Binding StatusMessage}" TextWrapping="Wrap" Opacity="0.8" />
+    <Border Grid.Row="4" IsVisible="{Binding ShowRepairPlan}" BorderThickness="1" CornerRadius="6" Padding="12">
+      <StackPanel Spacing="8">
+        <TextBlock Text="Kế hoạch sửa chữa" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding RepairPlanText}" TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <Button Content="Xác nhận sửa" Command="{Binding ConfirmRepairCommand}" />
+          <Button Content="Bỏ qua" Command="{Binding DismissRepairCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <TextBlock Grid.Row="5" Text="{Binding StatusMessage}" TextWrapping="Wrap" Opacity="0.8" />
   </Grid>
 </Window>
