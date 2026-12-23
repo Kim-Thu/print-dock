@@ -3,8 +3,8 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using PrintDock.Core;
 using PrintDock.Core.Capabilities;
 using PrintDock.Platform.Linux.Cups;
-using PrintDock.Platform.Linux.Elevation;
 using PrintDock.Platform.Linux.Discovery;
+using PrintDock.Platform.Linux.Elevation;
 using PrintDock.Platform.Linux.Processes;
 using PrintDock.Platform.Linux.Remote;
 
