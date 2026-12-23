@@ -1,0 +1,36 @@
+{
+  "id": "d9aa3a95-ad89-524a-8eda-8b4d13294585",
+  "platform": "Linux",
+  "startedAtUtc": "2026-12-23T03:30:00+00:00",
+  "completedAtUtc": "2026-12-23T03:30:02+00:00",
+  "results": [
+    {
+      "id": "PRINT.SERVICE_STATUS",
+      "status": "Unavailable",
+      "summary": "CUPS is not installed or not reachable.",
+      "evidence": [
+        {
+          "key": "cups.scheduler",
+          "summary": "CUPS scheduler",
+          "value": "missing",
+          "observedAtUtc": "2026-12-23T03:30:00+00:00"
+        }
+      ],
+      "error": null,
+      "startedAtUtc": "2026-12-23T03:30:00+00:00",
+      "duration": "00:00:00.2500000",
+      "correlationId": "d9aa3a95-ad89-524a-8eda-8b4d13294585"
+    },
+    {
+      "id": "PRINT.INVENTORY",
+      "status": "Unsupported",
+      "summary": "Queue inventory needs CUPS on this platform.",
+      "evidence": [],
+      "error": null,
+      "startedAtUtc": "2026-12-23T03:30:00+00:00",
+      "duration": "00:00:00.2500000",
+      "correlationId": "d9aa3a95-ad89-524a-8eda-8b4d13294585"
+    }
+  ],
+  "hypotheses": []
+}

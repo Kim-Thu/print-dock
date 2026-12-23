@@ -1,0 +1,61 @@
+{
+  "id": "86af9394-2c8d-5b14-b580-b63934cb3904",
+  "platform": "Windows",
+  "startedAtUtc": "2026-12-23T03:30:00+00:00",
+  "completedAtUtc": "2026-12-23T03:30:02+00:00",
+  "results": [
+    {
+      "id": "NET.RESOLVE_HOST",
+      "status": "Fail",
+      "summary": "Hostname did not resolve.",
+      "evidence": [
+        {
+          "key": "dns.query",
+          "summary": "DNS query for print-server",
+          "value": "NXDOMAIN",
+          "observedAtUtc": "2026-12-23T03:30:00+00:00"
+        }
+      ],
+      "error": {
+        "source": "dns",
+        "operation": "resolve",
+        "nativeCode": 11001,
+        "symbolicName": "WSAHOST_NOT_FOUND",
+        "safeMessage": "Host not found."
+      },
+      "startedAtUtc": "2026-12-23T03:30:00+00:00",
+      "duration": "00:00:00.2500000",
+      "correlationId": "86af9394-2c8d-5b14-b580-b63934cb3904"
+    },
+    {
+      "id": "NET.TCP_445",
+      "status": "Skipped",
+      "summary": "Skipped because hostname resolution failed.",
+      "evidence": [],
+      "error": null,
+      "startedAtUtc": "2026-12-23T03:30:00+00:00",
+      "duration": "00:00:00.2500000",
+      "correlationId": "86af9394-2c8d-5b14-b580-b63934cb3904"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "HYP.HOSTNAME_WRONG",
+      "title": "Wrong hostname or DNS issue",
+      "explanation": "Resolution failed before any probe.",
+      "confidence": 0.8,
+      "supportingEvidence": [
+        {
+          "key": "dns.query",
+          "summary": "DNS query",
+          "value": "NXDOMAIN",
+          "observedAtUtc": "2026-12-23T03:30:00+00:00"
+        }
+      ],
+      "contradictingEvidence": [],
+      "missingEvidence": [
+        "IP address probe"
+      ]
+    }
+  ]
+}

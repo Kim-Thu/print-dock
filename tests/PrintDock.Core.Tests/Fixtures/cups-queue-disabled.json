@@ -1,0 +1,49 @@
+{
+  "id": "54f48864-d347-5860-989a-ca55b3b317c9",
+  "platform": "Linux",
+  "startedAtUtc": "2026-12-23T03:30:00+00:00",
+  "completedAtUtc": "2026-12-23T03:30:02+00:00",
+  "results": [
+    {
+      "id": "PRINT.SERVICE_STATUS",
+      "status": "Pass",
+      "summary": "CUPS scheduler is running.",
+      "evidence": [
+        {
+          "key": "cups.scheduler",
+          "summary": "CUPS scheduler",
+          "value": "running",
+          "observedAtUtc": "2026-12-23T03:30:00+00:00"
+        }
+      ],
+      "error": null,
+      "startedAtUtc": "2026-12-23T03:30:00+00:00",
+      "duration": "00:00:00.2500000",
+      "correlationId": "54f48864-d347-5860-989a-ca55b3b317c9"
+    },
+    {
+      "id": "LINUX.CUPS.QUEUE_STATE",
+      "status": "Fail",
+      "summary": "Queue is disabled and rejecting jobs.",
+      "evidence": [
+        {
+          "key": "cups.queue",
+          "summary": "Queue state",
+          "value": "disabled",
+          "observedAtUtc": "2026-12-23T03:30:00+00:00"
+        }
+      ],
+      "error": {
+        "source": "cups",
+        "operation": "get-queue",
+        "nativeCode": null,
+        "symbolicName": "CUPS_QUEUE_DISABLED",
+        "safeMessage": "Queue is disabled."
+      },
+      "startedAtUtc": "2026-12-23T03:30:00+00:00",
+      "duration": "00:00:00.2500000",
+      "correlationId": "54f48864-d347-5860-989a-ca55b3b317c9"
+    }
+  ],
+  "hypotheses": []
+}
