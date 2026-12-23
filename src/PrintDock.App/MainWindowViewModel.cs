@@ -26,7 +26,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
 {
     private readonly DiagnosticRunner _runner;
     private readonly RepairOrchestrator? _repairOrchestrator;
-    private readonly Func<IRepairAction?>? _repairFactory;
+    private readonly Func<string, string, IReadOnlyList<DiagnosticResult>, IRepairAction?>? _repairFactory;
     private IRepairAction? _pendingRepair;
     private bool _showRepairPlan;
     private string _repairPlanText = string.Empty;
@@ -42,7 +42,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     public MainWindowViewModel(
         DiagnosticRunner runner,
         RepairOrchestrator? repairOrchestrator = null,
-        Func<IRepairAction?>? repairFactory = null)
+        Func<string, string, IReadOnlyList<DiagnosticResult>, IRepairAction?>? repairFactory = null)
     {
         _runner = runner ?? throw new ArgumentNullException(nameof(runner));
         _repairOrchestrator = repairOrchestrator;
@@ -200,10 +200,8 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
 
     private void ProposeRepair(DiagnosticRunOutcome outcome)
     {
-        bool spoolerImplicated = outcome.Session.Results.Any(r =>
-            (r.Id.Value == "PRINT.LOCAL_SPOOLER" || r.Id.Value == "PRINT.SERVICE_STATUS") &&
-            r.Status is DiagnosticStatus.Fail or DiagnosticStatus.Warning);
-        _pendingRepair = spoolerImplicated ? _repairFactory?.Invoke() : null;
+        _pendingRepair = _repairFactory?.Invoke(
+            ServerInput, ShareInput, outcome.Session.Results);
         if (_pendingRepair is null || _repairOrchestrator is null)
         {
             ShowRepairPlan = false;
@@ -215,7 +213,9 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
             $"{plan.Title}\nLý do: {plan.Reason}\n" +
             $"Thay đổi: {string.Join(" ", plan.Changes)}\n" +
             $"Kiểm chứng: {string.Join(" ", plan.VerificationSteps)}\n" +
-            "Cần quyền quản trị cho riêng thao tác này; huỷ UAC sẽ không thay đổi gì.";
+            plan.Privilege == PrivilegeRequirement.Elevated
+                ? "Cần quyền quản trị cho riêng thao tác này; huỷ UAC sẽ không thay đổi gì."
+                : "Không cần quyền quản trị cho thao tác này.";
         ShowRepairPlan = true;
         StateText = "Chờ xác nhận sửa chữa";
     }

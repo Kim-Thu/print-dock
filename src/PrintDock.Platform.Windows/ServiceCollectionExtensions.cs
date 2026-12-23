@@ -28,6 +28,7 @@ public static class ServiceCollectionExtensions
         services.TryAddSingleton<PrintDock.Repairs.IElevationService, WindowsElevationService>();
         services.TryAddSingleton<IWindowsServiceController, ScmServiceController>();
         services.TryAddSingleton<SpoolerRestartRepair>();
+        services.TryAddSingleton<IPrinterConnectionController, WinspoolConnectionController>();
         return services;
     }
 }
