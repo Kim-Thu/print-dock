@@ -25,7 +25,7 @@ public sealed class WindowsElevationService : IElevationService
             return Task.FromResult(ElevationOutcome.AlreadyElevated);
         }
 
-        string? executable = Environment.ProcessPath;
+        string? executable = System.Environment.ProcessPath;
         if (string.IsNullOrWhiteSpace(executable))
         {
             return Task.FromResult(ElevationOutcome.Failed);
