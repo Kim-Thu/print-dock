@@ -138,6 +138,7 @@ public sealed class RepairOrchestrator
                 null, false, precondition.Evidence);
         }
 
+        bool executedByElevatedHelper = false;
         if (plan.Privilege == PrivilegeRequirement.Elevated &&
             _elevation is not null && !_elevation.IsElevated)
         {
@@ -160,9 +161,18 @@ public sealed class RepairOrchestrator
                         "Elevation could not be obtained."),
                     false, precondition.Evidence);
             }
+
+            // The elevated helper instance performed exactly this action and
+            // exited successfully; executing again here would duplicate it.
+            executedByElevatedHelper = elevation == ElevationOutcome.Granted;
         }
 
-        RepairOutcome outcome = await action.ExecuteAsync(cancellationToken).ConfigureAwait(false);
+        RepairOutcome outcome = executedByElevatedHelper
+            ? new RepairOutcome(
+                true, false,
+                "Repair executed by the elevated helper instance.",
+                null, precondition.Evidence, null, null)
+            : await action.ExecuteAsync(cancellationToken).ConfigureAwait(false);
         List<Evidence> evidence = new(outcome.Evidence);
         if (outcome.BeforeRef is not null)
         {
