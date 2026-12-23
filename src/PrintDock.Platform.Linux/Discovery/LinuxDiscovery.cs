@@ -171,7 +171,7 @@ public sealed class LinuxEnvironmentSource : ILinuxEnvironmentSource
             SafeProcessRunner.FindOnPath("smbclient") is not null);
     }
 
-    internal static IReadOnlyDictionary<string, string> ParseOsRelease(string content)
+    public static IReadOnlyDictionary<string, string> ParseOsRelease(string content)
     {
         Dictionary<string, string> values = new(StringComparer.Ordinal);
         foreach (string line in content.Split('\n'))
