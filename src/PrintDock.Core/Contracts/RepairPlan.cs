@@ -15,7 +15,9 @@ public sealed record RepairPlan
         IReadOnlyList<string> preconditions,
         IReadOnlyList<string> changes,
         IReadOnlyList<string> verificationSteps,
-        string? rollback)
+        string? rollback,
+        RepairRiskLevel risk = RepairRiskLevel.L1Reversible,
+        string? reason = null)
     {
         Id = id;
         Title = Guard.NotNullOrWhiteSpace(title, nameof(title));
@@ -25,6 +27,8 @@ public sealed record RepairPlan
         Changes = Guard.Copy(changes, nameof(changes));
         VerificationSteps = Guard.Copy(verificationSteps, nameof(verificationSteps));
         Rollback = string.IsNullOrWhiteSpace(rollback) ? null : rollback.Trim();
+        Risk = risk;
+        Reason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();
 
         if (Changes.Count == 0)
         {
@@ -53,6 +57,11 @@ public sealed record RepairPlan
     public IReadOnlyList<string> VerificationSteps { get; }
 
     public string? Rollback { get; }
+
+    public RepairRiskLevel Risk { get; }
+
+    /// <summary>Why this repair is proposed, tied to diagnostic evidence.</summary>
+    public string? Reason { get; }
 
     /// <summary>Always true: mutation requires explicit user confirmation.</summary>
     public bool RequiresConfirmation => true;
