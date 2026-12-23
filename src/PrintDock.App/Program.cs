@@ -13,6 +13,14 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        if (args.Length >= 1 && args[0] is "--version" or "--help")
+        {
+            Console.WriteLine(
+                $"PrintDock {typeof(Program).Assembly.GetName().Version} - " +
+                "diagnostic-first LAN printer recovery (Windows + Linux)");
+            return;
+        }
+
         ServiceCollection services = new();
         services.AddPrintDockDiagnostics();
         if (OperatingSystem.IsWindows())
