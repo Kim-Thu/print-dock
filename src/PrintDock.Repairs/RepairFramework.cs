@@ -29,6 +29,9 @@ public interface IRepairAction
 {
     RepairPlan Plan { get; }
 
+    /// <summary>Extra exact-target arguments for the elevated helper instance.</summary>
+    IReadOnlyList<string> ElevatedArguments => Array.Empty<string>();
+
     Task<PreconditionCheck> CheckPreconditionsAsync(CancellationToken cancellationToken);
 
     Task<RepairOutcome> ExecuteAsync(CancellationToken cancellationToken);
@@ -54,7 +57,13 @@ public interface IElevationService
     bool IsElevated { get; }
 
     Task<ElevationOutcome> RequestElevationAsync(
-        RepairPlan plan, CancellationToken cancellationToken);
+        RepairPlan plan, CancellationToken cancellationToken) =>
+        RequestElevationAsync(plan, Array.Empty<string>(), cancellationToken);
+
+    Task<ElevationOutcome> RequestElevationAsync(
+        RepairPlan plan,
+        IReadOnlyList<string> extraArguments,
+        CancellationToken cancellationToken);
 }
 
 /// <summary>Repair event sink; Application adapts this to the session log.</summary>
@@ -143,7 +152,8 @@ public sealed class RepairOrchestrator
             _elevation is not null && !_elevation.IsElevated)
         {
             ElevationOutcome elevation = await _elevation
-                .RequestElevationAsync(plan, cancellationToken).ConfigureAwait(false);
+                .RequestElevationAsync(plan, action.ElevatedArguments, cancellationToken)
+                .ConfigureAwait(false);
             if (elevation == ElevationOutcome.Declined)
             {
                 return Finish(

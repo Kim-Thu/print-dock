@@ -52,7 +52,9 @@ public sealed class RepairOrchestratorTests
         public bool IsElevated => false;
 
         public Task<ElevationOutcome> RequestElevationAsync(
-            RepairPlan plan, CancellationToken cancellationToken) => Task.FromResult(outcome);
+            RepairPlan plan,
+            IReadOnlyList<string> extraArguments,
+            CancellationToken cancellationToken) => Task.FromResult(outcome);
     }
 
     private sealed class RecordingLog : IRepairLog
