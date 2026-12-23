@@ -1,6 +1,6 @@
 # ADR 0001: Kiến trúc cross-platform với capability adapters
 
-- **Trạng thái:** Proposed (thành Accepted khi PR này được merge)
+- **Trạng thái:** Accepted (PR #24, merge cc32d77)
 - **Ngày:** 2026-12-22
 - **Issue:** #17
 - **Liên quan:** ADR 0002 (UI framework), #2 (bootstrap solution), #3 (contracts),

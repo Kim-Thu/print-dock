@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PrintDock.Core/PrintDock.Core.csproj" />
+    <Project Path="src/PrintDock.Diagnostics/PrintDock.Diagnostics.csproj" />
+    <Project Path="src/PrintDock.Repairs/PrintDock.Repairs.csproj" />
+    <Project Path="src/PrintDock.Application/PrintDock.Application.csproj" />
+    <Project Path="src/PrintDock.Platform.Windows/PrintDock.Platform.Windows.csproj" />
+    <Project Path="src/PrintDock.Platform.Linux/PrintDock.Platform.Linux.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PrintDock.Core.Tests/PrintDock.Core.Tests.csproj" />
+    <Project Path="tests/PrintDock.Diagnostics.Tests/PrintDock.Diagnostics.Tests.csproj" />
+    <Project Path="tests/PrintDock.Repairs.Tests/PrintDock.Repairs.Tests.csproj" />
+    <Project Path="tests/PrintDock.Application.Tests/PrintDock.Application.Tests.csproj" />
+    <Project Path="tests/PrintDock.Platform.Windows.Tests/PrintDock.Platform.Windows.Tests.csproj" />
+    <Project Path="tests/PrintDock.Platform.Linux.Tests/PrintDock.Platform.Linux.Tests.csproj" />
+  </Folder>
+</Solution>
