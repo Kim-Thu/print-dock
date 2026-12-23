@@ -14,7 +14,8 @@ public sealed record Hypothesis
         double confidence,
         IReadOnlyList<Evidence> supportingEvidence,
         IReadOnlyList<Evidence> contradictingEvidence,
-        IReadOnlyList<string> missingEvidence)
+        IReadOnlyList<string> missingEvidence,
+        string? recommendedAction = null)
     {
         Id = Guard.NotNullOrWhiteSpace(id, nameof(id));
         Title = Guard.NotNullOrWhiteSpace(title, nameof(title));
@@ -29,6 +30,7 @@ public sealed record Hypothesis
         SupportingEvidence = Guard.Copy(supportingEvidence, nameof(supportingEvidence));
         ContradictingEvidence = Guard.Copy(contradictingEvidence, nameof(contradictingEvidence));
         MissingEvidence = Guard.Copy(missingEvidence, nameof(missingEvidence));
+        RecommendedAction = string.IsNullOrWhiteSpace(recommendedAction) ? null : recommendedAction.Trim();
     }
 
     public string Id { get; }
@@ -44,4 +46,7 @@ public sealed record Hypothesis
     public IReadOnlyList<Evidence> ContradictingEvidence { get; }
 
     public IReadOnlyList<string> MissingEvidence { get; }
+
+    /// <summary>Safe next action for the user/UI; never an automatic mutation.</summary>
+    public string? RecommendedAction { get; }
 }

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using PrintDock.Diagnostics.Hypotheses;
 using PrintDock.Diagnostics.Network;
 
 namespace PrintDock.Diagnostics;
@@ -15,6 +16,7 @@ public static class DiagnosticsServiceCollectionExtensions
         services.TryAddSingleton<HostResolutionProbe>();
         services.TryAddSingleton<ReachabilityProbe>();
         services.TryAddSingleton<TcpProbe>();
+        services.TryAddSingleton<HypothesisEngine>();
         return services;
     }
 }
