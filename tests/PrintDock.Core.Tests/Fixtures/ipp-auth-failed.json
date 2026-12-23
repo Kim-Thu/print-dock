@@ -1,0 +1,49 @@
+{
+  "id": "b5175628-ed64-526b-b17d-9f3bdad6eb18",
+  "platform": "Linux",
+  "startedAtUtc": "2026-12-23T03:30:00+00:00",
+  "completedAtUtc": "2026-12-23T03:30:02+00:00",
+  "results": [
+    {
+      "id": "NET.IPP_ENDPOINT",
+      "status": "Pass",
+      "summary": "IPP endpoint answered.",
+      "evidence": [
+        {
+          "key": "ipp.status",
+          "summary": "IPP HTTP status",
+          "value": "401",
+          "observedAtUtc": "2026-12-23T03:30:00+00:00"
+        }
+      ],
+      "error": null,
+      "startedAtUtc": "2026-12-23T03:30:00+00:00",
+      "duration": "00:00:00.2500000",
+      "correlationId": "b5175628-ed64-526b-b17d-9f3bdad6eb18"
+    },
+    {
+      "id": "PRINT.CONNECTION_EXISTS",
+      "status": "Fail",
+      "summary": "IPP authentication failed; this is not a network failure.",
+      "evidence": [
+        {
+          "key": "ipp.auth",
+          "summary": "IPP authentication",
+          "value": "rejected",
+          "observedAtUtc": "2026-12-23T03:30:00+00:00"
+        }
+      ],
+      "error": {
+        "source": "ipp",
+        "operation": "print-job",
+        "nativeCode": 401,
+        "symbolicName": "HTTP_UNAUTHORIZED",
+        "safeMessage": "Authentication required."
+      },
+      "startedAtUtc": "2026-12-23T03:30:00+00:00",
+      "duration": "00:00:00.2500000",
+      "correlationId": "b5175628-ed64-526b-b17d-9f3bdad6eb18"
+    }
+  ],
+  "hypotheses": []
+}

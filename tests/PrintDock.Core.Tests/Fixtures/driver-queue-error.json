@@ -1,0 +1,55 @@
+{
+  "id": "e02c03c9-2a82-5cef-80ad-879b378782e9",
+  "platform": "Windows",
+  "startedAtUtc": "2026-12-23T03:30:00+00:00",
+  "completedAtUtc": "2026-12-23T03:30:02+00:00",
+  "results": [
+    {
+      "id": "PRINT.INVENTORY",
+      "status": "Warning",
+      "summary": "Printer exists but its driver reported an error.",
+      "evidence": [
+        {
+          "key": "driver.status",
+          "summary": "Driver status",
+          "value": "error",
+          "observedAtUtc": "2026-12-23T03:30:00+00:00"
+        },
+        {
+          "key": "queue.jobs",
+          "summary": "Queued jobs",
+          "value": "3",
+          "observedAtUtc": "2026-12-23T03:30:00+00:00"
+        }
+      ],
+      "error": null,
+      "startedAtUtc": "2026-12-23T03:30:00+00:00",
+      "duration": "00:00:00.2500000",
+      "correlationId": "e02c03c9-2a82-5cef-80ad-879b378782e9"
+    },
+    {
+      "id": "PRINT.QUEUE_STATE",
+      "status": "Fail",
+      "summary": "Queue is in an error state.",
+      "evidence": [
+        {
+          "key": "queue.state",
+          "summary": "Queue state",
+          "value": "error",
+          "observedAtUtc": "2026-12-23T03:30:00+00:00"
+        }
+      ],
+      "error": {
+        "source": "windows.spooler",
+        "operation": "get-printer",
+        "nativeCode": 1801,
+        "symbolicName": "ERROR_INVALID_PRINTER_STATE",
+        "safeMessage": "Printer state is invalid."
+      },
+      "startedAtUtc": "2026-12-23T03:30:00+00:00",
+      "duration": "00:00:00.2500000",
+      "correlationId": "e02c03c9-2a82-5cef-80ad-879b378782e9"
+    }
+  ],
+  "hypotheses": []
+}

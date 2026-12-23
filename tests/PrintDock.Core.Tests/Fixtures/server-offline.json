@@ -1,0 +1,55 @@
+{
+  "id": "df6ceb38-37ae-5c0b-ace9-f7b5c70cc7a0",
+  "platform": "Windows",
+  "startedAtUtc": "2026-12-23T03:30:00+00:00",
+  "completedAtUtc": "2026-12-23T03:30:02+00:00",
+  "results": [
+    {
+      "id": "NET.REACHABILITY",
+      "status": "Fail",
+      "summary": "No reachability hint succeeded.",
+      "evidence": [
+        {
+          "key": "icmp.echo",
+          "summary": "ICMP echo reply",
+          "value": "timeout",
+          "observedAtUtc": "2026-12-23T03:30:00+00:00"
+        }
+      ],
+      "error": {
+        "source": "icmp",
+        "operation": "echo",
+        "nativeCode": 11010,
+        "symbolicName": "IP_REQ_TIMED_OUT",
+        "safeMessage": "Request timed out."
+      },
+      "startedAtUtc": "2026-12-23T03:30:00+00:00",
+      "duration": "00:00:00.2500000",
+      "correlationId": "df6ceb38-37ae-5c0b-ace9-f7b5c70cc7a0"
+    },
+    {
+      "id": "NET.TCP_445",
+      "status": "Fail",
+      "summary": "SMB port did not answer.",
+      "evidence": [
+        {
+          "key": "tcp.445",
+          "summary": "TCP 445 connect",
+          "value": "timeout",
+          "observedAtUtc": "2026-12-23T03:30:00+00:00"
+        }
+      ],
+      "error": {
+        "source": "socket",
+        "operation": "connect",
+        "nativeCode": 10060,
+        "symbolicName": "WSAETIMEDOUT",
+        "safeMessage": "Connection timed out."
+      },
+      "startedAtUtc": "2026-12-23T03:30:00+00:00",
+      "duration": "00:00:00.2500000",
+      "correlationId": "df6ceb38-37ae-5c0b-ace9-f7b5c70cc7a0"
+    }
+  ],
+  "hypotheses": []
+}

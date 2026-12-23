@@ -1,0 +1,32 @@
+{
+  "id": "82af0efa-b6d4-558f-802a-07b4e9ffa23d",
+  "platform": "Windows",
+  "startedAtUtc": "2026-12-23T03:30:00+00:00",
+  "completedAtUtc": "2026-12-23T03:30:02+00:00",
+  "results": [
+    {
+      "id": "PRINT.CONNECTION_EXISTS",
+      "status": "Fail",
+      "summary": "Access to the printer share was denied.",
+      "evidence": [
+        {
+          "key": "smb.share",
+          "summary": "Share lookup",
+          "value": "access-denied",
+          "observedAtUtc": "2026-12-23T03:30:00+00:00"
+        }
+      ],
+      "error": {
+        "source": "windows.smb",
+        "operation": "open-printer",
+        "nativeCode": 5,
+        "symbolicName": "ERROR_ACCESS_DENIED",
+        "safeMessage": "Access is denied."
+      },
+      "startedAtUtc": "2026-12-23T03:30:00+00:00",
+      "duration": "00:00:00.2500000",
+      "correlationId": "82af0efa-b6d4-558f-802a-07b4e9ffa23d"
+    }
+  ],
+  "hypotheses": []
+}

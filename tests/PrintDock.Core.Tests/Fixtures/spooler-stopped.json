@@ -1,0 +1,49 @@
+{
+  "id": "92075fc3-de4a-5a66-893d-b37004b4108e",
+  "platform": "Windows",
+  "startedAtUtc": "2026-12-23T03:30:00+00:00",
+  "completedAtUtc": "2026-12-23T03:30:02+00:00",
+  "results": [
+    {
+      "id": "PRINT.SERVICE_STATUS",
+      "status": "Fail",
+      "summary": "Print Spooler is stopped.",
+      "evidence": [
+        {
+          "key": "service.spooler",
+          "summary": "Spooler state",
+          "value": "Stopped",
+          "observedAtUtc": "2026-12-23T03:30:00+00:00"
+        }
+      ],
+      "error": {
+        "source": "windows.spooler",
+        "operation": "query-status",
+        "nativeCode": 1062,
+        "symbolicName": "ERROR_SERVICE_NOT_ACTIVE",
+        "safeMessage": "Service is not running."
+      },
+      "startedAtUtc": "2026-12-23T03:30:00+00:00",
+      "duration": "00:00:00.2500000",
+      "correlationId": "92075fc3-de4a-5a66-893d-b37004b4108e"
+    },
+    {
+      "id": "PRINT.INVENTORY",
+      "status": "Unknown",
+      "summary": "Printer inventory could not be read while spooler is stopped.",
+      "evidence": [
+        {
+          "key": "inventory",
+          "summary": "Enumeration result",
+          "value": "unavailable",
+          "observedAtUtc": "2026-12-23T03:30:00+00:00"
+        }
+      ],
+      "error": null,
+      "startedAtUtc": "2026-12-23T03:30:00+00:00",
+      "duration": "00:00:00.2500000",
+      "correlationId": "92075fc3-de4a-5a66-893d-b37004b4108e"
+    }
+  ],
+  "hypotheses": []
+}
