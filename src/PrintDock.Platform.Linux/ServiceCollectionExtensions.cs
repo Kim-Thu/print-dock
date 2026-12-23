@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using PrintDock.Core;
 using PrintDock.Core.Capabilities;
+using PrintDock.Platform.Linux.Cups;
 using PrintDock.Platform.Linux.Discovery;
 using PrintDock.Platform.Linux.Processes;
 
@@ -17,6 +18,8 @@ public static class ServiceCollectionExtensions
         services.TryAddSingleton<IProcessRunner, SafeProcessRunner>();
         services.TryAddSingleton<ILinuxEnvironmentSource, LinuxEnvironmentSource>();
         services.TryAddSingleton<ILinuxCapabilityCollector, LinuxCapabilityCollector>();
+        services.TryAddSingleton<ICupsSource, LpstatCupsSource>();
+        services.TryAddSingleton<ICupsInspector, CupsInspector>();
         return services;
     }
 }
