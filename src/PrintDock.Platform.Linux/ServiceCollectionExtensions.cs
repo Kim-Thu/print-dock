@@ -5,6 +5,7 @@ using PrintDock.Core.Capabilities;
 using PrintDock.Platform.Linux.Cups;
 using PrintDock.Platform.Linux.Discovery;
 using PrintDock.Platform.Linux.Processes;
+using PrintDock.Platform.Linux.Remote;
 
 namespace PrintDock.Platform.Linux;
 
@@ -20,6 +21,9 @@ public static class ServiceCollectionExtensions
         services.TryAddSingleton<ILinuxCapabilityCollector, LinuxCapabilityCollector>();
         services.TryAddSingleton<ICupsSource, LpstatCupsSource>();
         services.TryAddSingleton<ICupsInspector, CupsInspector>();
+        services.TryAddSingleton<IIppTransport, HttpIppTransport>();
+        services.TryAddSingleton<ISmbTransport, SmbClientTransport>();
+        services.TryAddSingleton<ILinuxRemoteInspector, LinuxRemoteInspector>();
         return services;
     }
 }
