@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PrintDock.Application\PrintDock.Application.csproj" />
+    <ProjectReference Include="..\PrintDock.Diagnostics\PrintDock.Diagnostics.csproj" />
+    <ProjectReference Include="..\PrintDock.Platform.Windows\PrintDock.Platform.Windows.csproj" />
+    <ProjectReference Include="..\PrintDock.Platform.Linux\PrintDock.Platform.Linux.csproj" />
+  </ItemGroup>
+</Project>

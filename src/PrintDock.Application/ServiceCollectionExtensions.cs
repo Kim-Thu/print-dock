@@ -1,5 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using PrintDock.Application.Diagnostics;
+using PrintDock.Core.Capabilities;
+using PrintDock.Diagnostics.Hypotheses;
+using PrintDock.Diagnostics.Network;
 
 namespace PrintDock.Application;
 
@@ -14,6 +18,17 @@ public static class ServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
 
         services.TryAddSingleton<PlatformAdapterSelector>();
+        services.TryAddSingleton<DiagnosticRunner>(provider => new DiagnosticRunner(
+            provider.GetRequiredService<HostResolutionProbe>(),
+            provider.GetRequiredService<ReachabilityProbe>(),
+            provider.GetRequiredService<TcpProbe>(),
+            provider.GetRequiredService<HypothesisEngine>(),
+            provider.GetService<IEnvironmentCollector>(),
+            provider.GetService<ILinuxCapabilityCollector>(),
+            provider.GetService<ILocalPrintInspector>(),
+            provider.GetService<ICupsInspector>(),
+            provider.GetService<IRemoteShareInspector>(),
+            provider.GetService<ILinuxRemoteInspector>()));
         return services;
     }
 }
