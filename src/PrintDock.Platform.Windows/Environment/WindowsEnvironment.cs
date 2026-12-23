@@ -197,6 +197,19 @@ public sealed class WindowsEnvironmentSource : IWindowsEnvironmentSource
 
         public static string? ReadRegistryString(string subKey, string valueName)
         {
+            try
+            {
+                return ReadRegistryStringCore(subKey, valueName);
+            }
+            catch (Exception exception) when (
+                exception is EntryPointNotFoundException or DllNotFoundException)
+            {
+                return null;
+            }
+        }
+
+        private static string? ReadRegistryStringCore(string subKey, string valueName)
+        {
             uint size = 0;
             int status = RegGetValue(
                 HkeyLocalMachine, subKey, valueName, RrfRtRegSz, IntPtr.Zero, null, ref size);
@@ -238,7 +251,7 @@ public sealed class WindowsEnvironmentSource : IWindowsEnvironmentSource
             }
         }
 
-        [DllImport("advapi32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode, EntryPoint = "RegGetValueW", ExactSpelling = true)]
         private static extern int RegGetValue(
             uint hkey,
             string subKey,
