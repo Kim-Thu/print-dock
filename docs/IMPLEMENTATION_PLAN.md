@@ -1,103 +1,93 @@
 # Implementation Plan
 
-Tài liệu này nối backlog với thứ tự xây dựng. Mục tiêu là tránh bắt đầu từ UI hoặc các registry workaround trước khi có diagnostic core.
+Tài liệu này nối backlog với thứ tự xây dựng. Mục tiêu là tránh bắt đầu từ UI
+hoặc các registry workaround trước khi có diagnostic core. Quyết định nền:
+ADR 0001 (kiến trúc cross-platform, #17), ADR 0002 (Avalonia, #18).
+
+Nguyên tắc xuyên suốt: phase tách rõ, không vẽ thêm tính năng ngoài
+blueprint/issue hiện có; diagnose-before-repair; không UI giả; bảo mật,
+SOLID/mở rộng, tối ưu và hiệu năng theo số đo từng phase.
 
 ## Dependency graph
 
 ```text
-#2 Foundation
-   |
-   +--> #3 Core contracts
-   |      |
-   |      +--> #4 Input validation
-   |      +--> #5 Environment
-   |      +--> #6 Network
-   |      +--> #7 Local printing
-   |      +--> #8 Remote share
-   |      +--> #10 Logging
-   |
-   +--> #15 Test strategy
-
-#4 + #5 + #6 + #7 + #8
-             |
-             v
-            #9 Hypothesis engine
-             |
-             +--> #11 UI
-             |
-             +--> #12 Repair planning/elevation
-                        |
-                        +--> #13 Spooler repair
-                        +--> #14 Reconnect repair
-
-#16 Error research
-   depends on evidence model/probes above
-   and should create later implementation issues,
-   not bypass them.
+#17 (ADR 0001) ─┬─> #2 (solution) ─┬─> #3 (contracts) ─┬─> #4 ─> #6 ─┐
+#18 (ADR 0002) ─┘        │         │                    │         │
+                         ├─> #23 (CI matrix)            ├─> #5,#7,#8 (2A)
+                         ├─> #15 (QA fixtures)          ├─> #19,#20,#21 (2B)
+                         └─> #10 (logging)              └─> #9 (hypothesis)
+#3 + #9 + #10 ─> #11 (UI Avalonia, Phase 3)
+#3 + #9 + #12 ─> #13, #14 (repair Windows)
+#3 + #9 + #12 ─> #22 (repair Linux)
+#9 + evidence thật ─> #16 (research; implementation là issue mới khi đủ evidence)
 ```
 
-## Phase A - Foundation
+## Phase 0 — Cross-platform Foundation
 
-1. #2 solution/projects/CI
-2. #3 domain contracts
-3. #15 QA strategy and fixtures baseline
-4. #10 structured logging
+#17, #18 (ADR, xong ở PR #24), #2, #3, #10, #15, #23.
 
-Exit:
-- build/test green;
-- core models stable enough for probes;
-- no Windows mutation yet.
+Exit: fresh clone restore/build/test trên Windows + Linux; Core/Application
+không tham chiếu WPF/WinUI/Win32/CUPS/shell; contracts serialize JSON được,
+Unsupported phân biệt Failed; logging có correlation id + redaction test;
+CI fail nếu shared code thành Windows-only; QA matrix có failure-scenario
+fixtures. Không UI, không action thay đổi hệ thống ở phase này.
 
-## Phase B - Read-only diagnostics
+## Phase 1 — Shared Read-only Diagnostics
 
-1. #4 input validation
-2. #5 environment
-3. #6 network
-4. #7 local print subsystem
-5. #8 remote share
-6. #9 hypothesis engine
+#4, #6, #9. Input invalid bị chặn trước OS adapter; probe độc lập có
+timeout/cancellation; hypothesis engine có supporting/contradicting evidence,
+Unknown là kết quả hợp lệ. Một diagnostic session chạy thật không cần
+Administrator/root.
 
-Exit:
-- a real Windows session can explain which layer is failing;
-- a failed probe does not crash the session;
-- no repair is required to demonstrate value.
+## Phase 2A — Windows Adapter
 
-## Phase C - Desktop UX
+#5, #7, #8. Chạy non-admin; field không đọc được là UNKNOWN/warning, không
+crash session; phân biệt share-not-found / access-denied / network path / RPC;
+diagnostic không tự tạo connection.
 
-#11 can begin with fake/fixture sessions once #3 is stable, but production wiring waits until read-only pipeline exists.
+## Phase 2B — Linux Adapter
 
-Exit:
-- simple mode;
-- technical details;
-- cancel;
-- report/export;
-- no direct Windows calls from UI.
+#19, #20, #21. Read-only không cần root; thiếu CUPS/Samba là
+Unsupported/Unavailable, không crash; không giả định mọi distro có systemd;
+credential trong URI không bao giờ vào log; IPP/SMB là protocol, không phải
+định danh OS.
 
-## Phase D - Safe repair infrastructure
+## Phase 3 — Desktop UI
 
-1. #12 plan/confirm/elevation
-2. #13 Spooler restart
-3. #14 shared-printer reconnect
+#11. UI Avalonia hiển thị dữ liệu chẩn đoán thật (Simple + Technical), không
+mock/fake session trong production wiring; async, có cancel; user thấy repair
+plan trước mutation; UI không gọi OS API/shell trực tiếp.
 
-Exit:
-- every mutation has precondition + confirmation + verify;
-- healthy resources are not modified without reason.
+## Phase 4A/4B — Safe Repairs
 
-## Phase E - Error-specific expansion
+#12, #13, #14 (Windows), #22 (Linux). Mọi mutation: precondition + plan +
+confirmation + quyền tối thiểu theo action + before/after log + verify riêng
+sau sửa. Exact-target only; kết quả PARTIAL khi sửa thành công một nửa; MVP
+chỉ mutation rủi ro thấp, không chạm registry.
 
-#16 researches 0x0000011b and 0x00000709 using the evidence pipeline.
+## Phase 5 — Error-specific
 
-Only after research:
-- create separate implementation issue per supported remediation;
-- document affected Windows versions/builds;
-- add security impact and rollback tests.
+#16 nghiên cứu 0x0000011b / 0x00000709 theo evidence. Không copy registry
+tweak từ Internet để auto-apply; workaround hạ security posture không mặc
+định. Chỉ mở implementation issue khi evidence + compatibility/test plan đủ rõ.
+
+## Phase 6 — Hardening & Release
+
+Chưa có issue; tạo khi tới phase: test matrix hai OS, packaging Windows +
+Linux, security review, dependency audit, checksum/signing khi khả thi,
+support matrix công bố rõ.
+
+## Test lanes
+
+- Unit/shared tests chạy trên cả Windows và Linux trong CI thường; không test
+  nào cần máy in thật.
+- Platform integration tests gắn trait `Category=Integration`, chỉ chạy khi
+  maintainer dispatch workflow thủ công.
+- Destructive tests chỉ explicit opt-in trong disposable environment.
 
 ## Pull request rule
 
-Một PR implementation nên:
-- link issue;
-- state diagnostic/repair IDs added;
-- describe side effects;
-- include tests;
-- update docs if behavior changed;
-- never silently expand privilege or registry scope.
+Một task = một branch = một PR, không push thẳng `master`. PR nên: link issue;
+nêu diagnostic/repair IDs thêm vào (nếu có); mô tả side effects; kèm tests;
+cập nhật docs nếu behavior đổi; không âm thầm mở rộng privilege hay registry
+scope. PR chỉ merge khi CI xanh và acceptance criteria của issue đạt.

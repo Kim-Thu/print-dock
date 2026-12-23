@@ -1,6 +1,6 @@
 # ADR 0002: UI framework cross-platform — Avalonia
 
-- **Trạng thái:** Proposed (thành Accepted khi PR này được merge)
+- **Trạng thái:** Accepted (PR #24, merge cc32d77)
 - **Ngày:** 2026-12-22
 - **Issue:** #18
 - **Liên quan:** ADR 0001 (kiến trúc cross-platform), #11 (Desktop UI, Phase 3),
