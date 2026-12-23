@@ -30,7 +30,7 @@ public sealed class SafeProcessRunner : IProcessRunner
         CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(executableName);
-        if (executableName.Contains('/') || executableName.Contains('\') ||
+        if (executableName.Contains('/') || executableName.Contains('\\') ||
             executableName.Any(char.IsWhiteSpace))
         {
             throw new ArgumentException(
