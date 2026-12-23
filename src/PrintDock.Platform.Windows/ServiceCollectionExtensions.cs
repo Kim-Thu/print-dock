@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using PrintDock.Core;
 using PrintDock.Core.Capabilities;
 using PrintDock.Platform.Windows.Environment;
+using PrintDock.Platform.Windows.Printing;
 
 namespace PrintDock.Platform.Windows;
 
@@ -18,6 +19,8 @@ public static class ServiceCollectionExtensions
             new WindowsEnvironmentCollector(
                 provider.GetRequiredService<IWindowsEnvironmentSource>(),
                 typeof(WindowsPlatformAdapter).Assembly.GetName().Version?.ToString() ?? "0.0.0"));
+        services.TryAddSingleton<IWindowsPrintSource, Win32PrintSource>();
+        services.TryAddSingleton<ILocalPrintInspector, WindowsLocalPrintInspector>();
         return services;
     }
 }

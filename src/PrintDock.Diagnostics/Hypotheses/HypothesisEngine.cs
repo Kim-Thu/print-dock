@@ -37,11 +37,15 @@ public sealed class HypothesisEngine
         DiagnosticResult? resolve = Find(results, "NET.RESOLVE_HOST");
         DiagnosticResult? reachability = Find(results, "NET.REACHABILITY");
         DiagnosticResult? tcp445 = Find(results, "NET.TCP_445");
-        DiagnosticResult? service = Find(results, "PRINT.SERVICE_STATUS");
-        DiagnosticResult? connection = Find(results, "PRINT.CONNECTION_EXISTS");
-        DiagnosticResult? inventory = Find(results, "PRINT.INVENTORY");
+        DiagnosticResult? service = Find(results, "PRINT.SERVICE_STATUS") ??
+                                    Find(results, "PRINT.LOCAL_SPOOLER");
+        DiagnosticResult? connection = Find(results, "PRINT.CONNECTION_EXISTS") ??
+                                       Find(results, "PRINT.CONNECTION");
+        DiagnosticResult? inventory = Find(results, "PRINT.INVENTORY") ??
+                                      Find(results, "PRINT.LOCAL_INVENTORY");
         DiagnosticResult? queue = Find(results, "PRINT.QUEUE_STATE") ??
-                                  Find(results, "LINUX.CUPS.QUEUE_STATE");
+                                  Find(results, "LINUX.CUPS.QUEUE_STATE") ??
+                                  Find(results, "PRINT.QUEUE");
 
         if (resolve?.Status == DiagnosticStatus.Fail)
         {
@@ -170,7 +174,7 @@ public sealed class HypothesisEngine
                 "Check the driver package for this printer model; PrintDock does not install drivers automatically."));
         }
 
-        if (queue?.Status == DiagnosticStatus.Fail)
+        if (queue?.Status is DiagnosticStatus.Fail or DiagnosticStatus.Warning)
         {
             hypotheses.Add(new Hypothesis(
                 "HYP.QUEUE_PROBLEM",
