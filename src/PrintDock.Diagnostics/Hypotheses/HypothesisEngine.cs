@@ -204,6 +204,28 @@ public sealed class HypothesisEngine
                 "Collect policy and RPC evidence for a technician. No automatic registry change is recommended."));
         }
 
+        // 0x00000709 (1801) on connect while enumeration succeeds is the
+        // Windows 11 22H2+ RPC-over-TCP vs named-pipes mismatch pattern
+        // (issue #16 research). It must not be read as "share missing" alone.
+        DiagnosticResult? connection709 = results.FirstOrDefault(result =>
+            result.Id.Value == "PRINT.CONNECTION_EXISTS" &&
+            result.Error?.NativeCode == 1801);
+        DiagnosticResult? enumeration = Find(results, "PRINT.REMOTE_SHARES");
+        if (connection709 is not null && enumeration?.Status == DiagnosticStatus.Pass)
+        {
+            hypotheses.Add(new Hypothesis(
+                "HYP.RPC_TRANSPORT_MISMATCH",
+                "RPC transport mismatch (0x00000709 pattern)",
+                "Share enumeration succeeded but connecting failed with 0x00000709. " +
+                "On Windows 11 22H2+ this matches the RPC over TCP vs named pipes " +
+                "transport change, or connecting through a DNS alias.",
+                0.65,
+                connection709.Evidence.Concat(enumeration.Evidence).ToArray(),
+                Array.Empty<Evidence>(),
+                new[] { "Client Windows build", "RPC transport policy (WIN.PRINT.RPC_POLICY)", "Whether the server name is a DNS alias" },
+                "Verify the real host name and RPC transport policy evidence. No automatic registry change is recommended."));
+        }
+
         bool anyFailure = results.Any(result =>
             result.Status is DiagnosticStatus.Fail or DiagnosticStatus.Warning);
         if (hypotheses.Count == 0 && anyFailure)

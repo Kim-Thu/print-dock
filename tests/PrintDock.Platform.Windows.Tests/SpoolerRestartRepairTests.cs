@@ -88,3 +88,19 @@ public sealed class SpoolerRestartRepairTests
         Assert.Contains(repair.Plan.Changes, c => c.Contains("Không chạm registry", StringComparison.Ordinal));
     }
 }
+
+public sealed class RpcPolicyProbeTests
+{
+    [Fact]
+    public void Map_ReportsValuesReadOnly()
+    {
+        PrintDock.Core.Contracts.DiagnosticResult result =
+            PrintDock.Platform.Windows.Printing.RpcPolicyProbe.Map(
+                new PrintDock.Platform.Windows.Printing.RawRpcPolicy(1, null, 7),
+                Guid.NewGuid(), DateTimeOffset.UtcNow, TimeSpan.Zero);
+
+        Assert.Equal("WIN.PRINT.RPC_POLICY", result.Id.Value);
+        Assert.Contains(result.Evidence, e => e.Key == "rpc.authn_level_privacy_enabled" && e.Value == "1");
+        Assert.Contains(result.Evidence, e => e.Key == "rpc.use_named_pipe_protocol" && e.Value == "not-configured");
+    }
+}
